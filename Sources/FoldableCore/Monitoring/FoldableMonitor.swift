@@ -15,7 +15,7 @@ public final class FoldableMonitor: @unchecked Sendable {
     private var onStateChange: (@Sendable (FoldState) -> Void)?
     private var isMonitoring: Bool = false
     
-    public init(initialState: FoldState = .flatFallback) {
+    public init(initialState: FoldState = .unknown) {
         self.currentState = initialState
     }
     
@@ -56,7 +56,7 @@ public final class FoldableMonitor: @unchecked Sendable {
         
         if(shouldStart) {
             if #available(iOS 27.1, *) {
-                notifyIfChanged(getCurrentState())
+                onChange(getCurrentState())
             }
             else {
                 notifyIfChanged(.flatFallback)

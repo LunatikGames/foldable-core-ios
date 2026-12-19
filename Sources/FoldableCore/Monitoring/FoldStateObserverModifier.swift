@@ -52,9 +52,18 @@ private struct FoldStateObserverModifier: ViewModifier {
         var result: FoldState = FoldState.flatFallback
         
         if let hinge: DeviceHinge = hinge {
-            let orientation: HingeOrientation = resolveOrientation(from: divisionFrame)
+            let isActiveDivision: Bool = hinge.status == .partiallyOpen && divisionFrame != .zero
+            let foldRect: CGRect = isActiveDivision ? divisionFrame : .zero
+            let orientation: HingeOrientation = isActiveDivision ? resolveOrientation(from: divisionFrame) : .unknown
             let posture: FoldPosture = resolvePosture(status: hinge.status, orientation: orientation)
-            result = FoldState(posture: posture, foldRect: divisionFrame, hingeAngle: hinge.angle.radians, hingeOrientation: orientation)
+            
+            result = FoldState(
+                posture: posture,
+                foldRect: foldRect,
+                hingeAngle: hinge.angle.radians,
+                hingeOrientation: orientation,
+                isSeparating: isActiveDivision
+            )
         }
         
         return result
